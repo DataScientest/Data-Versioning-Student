@@ -1,0 +1,111 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+    - path: data/raw/silice.csv
+      hash: md5
+      md5: 71e73f53c28815b2f03179e9fc79643a
+      size: 249246
+    - path: src/prepare.py
+      hash: md5
+      md5: 52c9e42940135e27e05e5cd299305f8d
+      size: 691
+    outs:
+    - path: data/prepared/silice_clean.parquet
+      hash: md5
+      md5: d9424269ede1be440aecc29479719a82
+      size: 170027
+  features:
+    cmd: python src/features.py
+    deps:
+    - path: data/prepared/silice_clean.parquet
+      hash: md5
+      md5: d9424269ede1be440aecc29479719a82
+      size: 170027
+    - path: src/features.py
+      hash: md5
+      md5: 6dc28eca93534af453b9071fca7edc3b
+      size: 1083
+    params:
+      params.yaml:
+        features.rolling_window: 3
+    outs:
+    - path: data/features/silice_features.parquet
+      hash: md5
+      md5: 9530d8cf5827ec7ef1d5307480b45c1d
+      size: 201798
+  split:
+    cmd: python src/split.py
+    deps:
+    - path: data/features/silice_features.parquet
+      hash: md5
+      md5: 9530d8cf5827ec7ef1d5307480b45c1d
+      size: 201798
+    - path: src/split.py
+      hash: md5
+      md5: c34ecfa8555740a9478a0bc4d9491fa6
+      size: 819
+    params:
+      params.yaml:
+        split.train_ratio: 0.8
+    outs:
+    - path: data/splits/test.parquet
+      hash: md5
+      md5: c51dc5d4502bff272e3c8b2ee102641e
+      size: 52894
+    - path: data/splits/train.parquet
+      hash: md5
+      md5: f24dcc9316778f7de196f405babd2ad5
+      size: 166467
+  train:
+    cmd: python src/train.py
+    deps:
+    - path: data/splits/train.parquet
+      hash: md5
+      md5: f24dcc9316778f7de196f405babd2ad5
+      size: 166467
+    - path: src/train.py
+      hash: md5
+      md5: 36dc26c4f9a8fe9ab996cd5e385d8c03
+      size: 1315
+    params:
+      params.yaml:
+        train.max_depth: 12
+        train.n_estimators: 100
+        train.random_state: 42
+    outs:
+    - path: models/model.pkl
+      hash: md5
+      md5: 99b707419973f99d376be8cf992f096e
+      size: 10329823
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+    - path: data/splits/test.parquet
+      hash: md5
+      md5: c51dc5d4502bff272e3c8b2ee102641e
+      size: 52894
+    - path: models/model.pkl
+      hash: md5
+      md5: 99b707419973f99d376be8cf992f096e
+      size: 10329823
+    - path: src/evaluate.py
+      hash: md5
+      md5: 36f019b1b36079c9d79082247987716d
+      size: 1979
+    params:
+      params.yaml:
+        train:
+          n_estimators: 100
+          max_depth: 12
+          random_state: 42
+    outs:
+    - path: metrics/provenance.json
+      hash: md5
+      md5: 38910ecfb37feb3b3c0f0006b1e89aad
+      size: 427
+    - path: metrics/scores.json
+      hash: md5
+      md5: 2228ba36fc00dd0cac0aa78a17e2aa85
+      size: 37

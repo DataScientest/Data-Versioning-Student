@@ -1,0 +1,5 @@
+[core]
+    remote = rustfs
+['remote "rustfs"']
+    url = s3://silice-dvc
+    endpointurl = http://rustfs:9000

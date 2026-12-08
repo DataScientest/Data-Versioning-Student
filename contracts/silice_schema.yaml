@@ -1,0 +1,48 @@
+schema_version: "1.0.0"
+timestamp_column: timestamp
+required_columns:
+  line_id:
+    dtype: int
+    min: 1
+  timestamp:
+    dtype: datetime
+    monotonic_increasing: true
+  measured_at:
+    dtype: datetime
+  available_at:
+    dtype: datetime
+  iron_feed:
+    dtype: float
+    min: 0.0
+    max: 100.0
+  silica_feed:
+    dtype: float
+    min: 0.0
+    max: 100.0
+  starch_flow:
+    dtype: float
+    min: 0.0
+  amina_flow:
+    dtype: float
+    min: 0.0
+  ore_pulp_flow:
+    dtype: float
+    min: 0.0
+  ore_pulp_pH:
+    dtype: float
+    min: 6.0
+    max: 12.0
+  ore_pulp_density:
+    dtype: float
+    min: 1.0
+    max: 3.0
+  air_flow:
+    dtype: float
+    min: 0.0
+  froth_level:
+    dtype: float
+    min: 0.0
+  silica_concentrate:
+    dtype: float
+    min: 0.0
+    max: 100.0

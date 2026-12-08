@@ -1,0 +1,25 @@
+{
+  "git_commit": "24f137c",
+  "data_md5": "71e73f53c28815b2f03179e9fc79643a",
+  "params": {
+    "prepare": {
+      "drop_na": true
+    },
+    "features": {
+      "rolling_window": 3
+    },
+    "split": {
+      "train_ratio": 0.8
+    },
+    "train": {
+      "n_estimators": 100,
+      "max_depth": 12,
+      "random_state": 42
+    }
+  },
+  "python_version": "3.12.16",
+  "metrics": {
+    "rmse": 0.1858,
+    "r2": 0.8494
+  }
+}

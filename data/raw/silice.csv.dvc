@@ -1,0 +1,5 @@
+outs:
+- md5: 71e73f53c28815b2f03179e9fc79643a
+  size: 249246
+  hash: md5
+  path: silice.csv
