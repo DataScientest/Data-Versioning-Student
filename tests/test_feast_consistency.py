@@ -30,7 +30,7 @@ def test_no_future_leakage() -> None:
 
 
 def test_late_arriving_leakage() -> None:
-    """A 09:00 sample available only at 11:00 must NOT appear in a 10:00 inference query."""
+    """Samples unavailable at 10:00 (e.g. available_at > 10:00) must NOT appear in a 10:00 inference query."""
     store = FeatureStore(repo_path="feature_repo")
     src = pd.read_parquet("data/features/silice_features.parquet")
     query_ts = pd.Timestamp("2026-06-15T10:00:00+00:00")
@@ -44,8 +44,9 @@ def test_late_arriving_leakage() -> None:
         & (src["ore_pulp_pH"] == result.loc[0, "ore_pulp_pH"])
     ]
     assert not matched.empty
+    sample_measured = pd.Timestamp(matched.iloc[0]["measured_at"])
     actual_available_at = pd.Timestamp(matched.iloc[0]["available_at"])
     assert actual_available_at <= query_ts, (
-        f"9h measurement leaked into 10h query! "
-        f"(available_at={actual_available_at.isoformat()} > query={query_ts.isoformat()})"
+        f"{sample_measured.strftime('%H:%M')} sample "
+        f"(available_at={actual_available_at.strftime('%H:%M')}) leaked into {query_ts.strftime('%H:%M')} query!"
     )
