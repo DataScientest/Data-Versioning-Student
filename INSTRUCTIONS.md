@@ -1,30 +1,31 @@
-# Chapter 4 Instructions: Continuous Guarantees with GitLab CI
+# Chapter 5 Instructions: Consistent Features with Feast
 
 ## Objectives
 
-1. Pull DVC-tracked data from RustFS and validate `data/raw/silice.csv` against `contracts/silice_schema.yaml`.
-2. Write `.gitlab-ci.yml` (`pull_data` -> `check_contract` -> `repro_and_eval`) using `toolbox` and read-only S3 CI variables (`silice-ci-ro`).
-3. Simulate a schema-breaking Merge Request, confirm `src/validate_contract.py` fails non-zero with `reports/contract_report.json`, and restore a valid state.
+1. Apply the local Feast feature registry (`feature_repo/`) inside `toolbox`.
+2. Build a historical training set up to `2026-06-15T10:00:00+00:00` and verify zero future-measurement leakage.
+3. Materialize features to the SQLite online store and prove bit-exact `offline == online` parity (`max diff = 0.0`).
+4. Reproduce and fix the late-arriving measurement leakage (`measured_at` vs `available_at`) in `feature_repo/features.py`.
 
 ## Tasks
 
-### Exercise 4.0: Verify the Data Contract Locally
+### Exercise 5.0: Apply the Feast Registry
 
-1. Pull data (`docker compose run --rm toolbox dvc pull`) and inspect `contracts/silice_schema.yaml`.
-2. Run `docker compose run --rm toolbox python src/validate_contract.py` and inspect `reports/contract_report.json`.
+1. Inspect `feature_repo/feature_store.yaml` and `feature_repo/features.py`.
+2. Run `docker compose run --rm toolbox feast -c feature_repo apply` and `feast -c feature_repo feature-views list`.
 
-### Exercise 4.1: Author `.gitlab-ci.yml` with Contract Checks and Read-Only S3 Access
+### Exercise 5.1: Build Historical Features and Pass Future-Leakage Check
 
-Create `.gitlab-ci.yml` at the repository root with:
-- Three stages: `pull_data`, `check_contract`, `repro_and_eval`.
-- Container image `silice-mlops-toolbox:1.0.0` (or your GitLab registry mirror of `toolbox`).
-- Read-only credentials `$AWS_ACCESS_KEY_ID_RO` / `$AWS_SECRET_ACCESS_KEY_RO` passed via `dvc remote modify --local` in `pull_data`.
-- `artifacts: when: always` archiving `reports/contract_report.json` in `check_contract`.
-- `dvc repro --force` in `repro_and_eval`, archiving `metrics/scores.json` and `metrics/provenance.json`.
+1. Run `docker compose run --rm toolbox python src/build_training_set.py --cutoff "2026-06-15T10:00:00+00:00"`.
+2. Run `docker compose run --rm toolbox pytest tests/test_feast_consistency.py -k no_future_leakage -v`.
 
-### Exercise 4.2: Simulate a Broken Schema and Block Regression
+### Exercise 5.2: Materialize to SQLite and Verify Offline/Online Parity
 
-1. Create a temporary branch `test-contract-break`.
-2. Rename column `ore_pulp_pH` to `pH_pulpe` in `data/raw/silice.csv`, update DVC (`dvc add`), and push with write access (`dvc push`).
-3. Run `docker compose run --rm toolbox python src/validate_contract.py` and inspect the failure in `reports/contract_report.json`.
-4. Restore `data/raw/silice.csv.dvc` (`git checkout -- data/raw/silice.csv.dvc` and `dvc checkout data/raw/silice.csv.dvc`), re-run validation, and delete the temporary branch.
+1. Run `docker compose run --rm toolbox feast -c feature_repo materialize 2026-01-01T00:00:00 2026-06-15T10:00:00`.
+2. Run `docker compose run --rm toolbox python src/check_online_offline_parity.py --at "2026-06-15T10:00:00+00:00"`.
+
+### Exercise 5.3: Reproduce and Fix Late-Arriving Measurement Leakage
+
+1. Run `docker compose run --rm toolbox pytest tests/test_feast_consistency.py -k late_arriving_leakage -v` and inspect the failure.
+2. Update `feature_repo/features.py` so `FileSource` uses `timestamp_field="available_at"` instead of `"measured_at"`.
+3. Re-run `feast -c feature_repo apply` and `pytest tests/test_feast_consistency.py -v`.
