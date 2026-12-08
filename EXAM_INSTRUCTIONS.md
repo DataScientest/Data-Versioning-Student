@@ -13,15 +13,19 @@ This branch ends at the broken state (`HEAD`) where a late-arriving laboratory m
 
 ### Part 2: Cache-Free Replay of the Target Commit (`d95aae1`)
 
-1. Clone this local repository into `/tmp/silice-eval`.
+1. Clone this local repository into `/tmp/silice-eval` (or `../silice-eval` on macOS/Windows Docker Desktop).
 2. In `/tmp/silice-eval`, check out `d95aae1`.
-3. Configure `.dvc/config.local` with the read-only CI credentials (`silice-ci-ro` / `silice-ci-ro-secret`) pointing to `http://rustfs:9000`.
-4. Run `docker compose run --rm toolbox dvc pull data/raw/silice.csv.dvc` followed by `docker compose run --rm toolbox dvc repro --force`.
+3. Inspect `.dvc/config` to confirm zero secrets are committed, then read the read-only CI credentials from `.env.ci` (`cat .env.ci`) and configure `.dvc/config.local` with them pointing to `http://rustfs:9000`.
+4. Run `docker compose run --rm toolbox dvc pull data/raw/silice.csv.dvc`, validate the data contract (`docker compose run --rm toolbox python src/validate_contract.py`), and run `docker compose run --rm toolbox dvc repro --force`.
 5. Confirm `metrics/scores.json` and `metrics/provenance.json` reproduce `rmse=0.1848` (`r2=0.8509`).
 
-### Part 3: Identify and Fix Temporal Leakage in Feast
+### Part 3: Diagnose and Fix Temporal Leakage in Feast
 
 1. Return to the main repository on branch `exam` (`HEAD`).
-2. Run `docker compose run --rm toolbox pytest tests/test_no_leakage.py -v` and inspect the failure.
-3. Update `feature_repo/features.py` to use `timestamp_field="available_at"` instead of `"measured_at"`.
+2. Apply the Feast registry (`docker compose run --rm toolbox feast -c feature_repo apply`), run `docker compose run --rm toolbox pytest tests/test_no_leakage.py -v`, and inspect the failure message.
+3. Inspect `feature_repo/features.py` and fix the temporal field on `FileSource` so late-arriving samples cannot leak prior to their availability time.
 4. Re-apply the Feast registry (`docker compose run --rm toolbox feast -c feature_repo apply`), re-run `pytest tests/test_no_leakage.py -v` until it passes cleanly, and remove `/tmp/silice-eval`.
+
+## Passing Criteria
+
+Total score: `/20` (minimum pass threshold: `14/20`), covering quiz mastery (`8 pts`), cache-free RO replay + contract validation (`7 pts`), and temporal leakage diagnosis (`5 pts`).
