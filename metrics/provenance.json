@@ -1,5 +1,5 @@
 {
-  "git_commit": "24f137c",
+  "git_commit": "59f6170",
   "data_md5": "71e73f53c28815b2f03179e9fc79643a",
   "params": {
     "prepare": {
@@ -12,14 +12,14 @@
       "train_ratio": 0.8
     },
     "train": {
-      "n_estimators": 100,
+      "n_estimators": 150,
       "max_depth": 12,
       "random_state": 42
     }
   },
   "python_version": "3.12.16",
   "metrics": {
-    "rmse": 0.1858,
-    "r2": 0.8494
+    "rmse": 0.1848,
+    "r2": 0.8509
   }
 }
