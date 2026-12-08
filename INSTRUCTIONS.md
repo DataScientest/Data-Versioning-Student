@@ -1,22 +1,27 @@
-# Chapter 1 Instructions: Why Git Alone Is Not Enough
+# Chapter 2 Instructions: S3 Object Storage with RustFS
 
 ## Objectives
 
-1. Build the 100% Dockerized `toolbox` environment without installing Python packages on the host.
-2. Verify that modifying `data/raw/silice.csv` produces two different evaluation scores on the exact same Git `HEAD` commit.
+1. Start the containerized `rustfs` S3-compatible object store and verify health on ports `9000` (API) and `9001` (web console).
+2. Store two distinct versions of `silice.csv` in `s3://silice-data` and compare their `ETag` and `sha256sum`.
+3. Provision a least-privilege read-only user (`silice-ci-ro`) using `policies/silice-ci-ro.json` and `scripts/setup_rustfs_ro.py`, then verify `AccessDenied` on write attempts.
 
 ## Tasks
 
-### Exercise 1.0: Clone and Verify `toolbox`
+### Exercise 2.0: Start RustFS and Verify S3 API
 
-1. Inspect `compose.yaml` and check `data/raw/silice.csv`.
-2. Build `toolbox` (`docker compose build toolbox`).
-3. Verify `python --version` and `dvc --version` inside `toolbox`.
+1. Start `rustfs` (`docker compose up -d rustfs`) and verify `Up (healthy)`.
+2. Test `docker compose run --rm toolbox aws --endpoint-url http://rustfs:9000 s3 ls`.
 
-### Exercise 1.1: Reproduce Non-Reproducibility on a Single Git Commit
+### Exercise 2.1: Upload Two Dataset Versions and Compare Digests
 
-1. Check `git log -n 1 --oneline` and confirm `src/train.py` is clean.
-2. Run `docker compose run --rm toolbox python src/train.py` and record `RMSE` and `R2`.
-3. Simulate silent dataset drift with `docker compose run --rm toolbox python src/simulate_data_drift.py` and verify `git diff src/train.py` is empty.
-4. Re-run `docker compose run --rm toolbox python src/train.py` and compare both scores under the exact same commit hash.
-5. Restore the dataset with `git checkout -- data/raw/silice.csv`.
+1. Create bucket `s3://silice-data`.
+2. Upload `data/raw/silice.csv` to `s3://silice-data/raw/v1/silice.csv`.
+3. Generate `/tmp/silice_v2.csv` inside `toolbox` using `python src/simulate_data_drift.py --out /tmp/silice_v2.csv`, upload it to `s3://silice-data/raw/v2/silice.csv`, and compute local `sha256sum`.
+4. Query `aws --endpoint-url http://rustfs:9000 s3api head-object` for both keys to compare `ETag` and `ContentLength`.
+
+### Exercise 2.2: Apply Read-Only Access and Verify Write Refusal
+
+1. Run `docker compose run --rm toolbox python scripts/setup_rustfs_ro.py`.
+2. Verify read access using `.env.ci`: `docker compose run --rm --env-file .env.ci toolbox aws --endpoint-url http://rustfs:9000 s3 ls s3://silice-data/raw/v1/silice.csv`.
+3. Verify write refusal: attempt `s3 cp` to `s3://silice-data/raw/v1/silice.csv` using `--env-file .env.ci` and observe `AccessDenied`.
