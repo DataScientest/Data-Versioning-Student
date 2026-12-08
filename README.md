@@ -27,8 +27,8 @@ Check out the branch matching the chapter you are working on:
 ## Quick Start
 
 ```bash
-git clone https://github.com/DataScientest/Data-Versionning-Student.git
-cd Data-Versionning-Student
+git clone https://github.com/DataScientest/Data-Versioning-Student.git
+cd Data-Versioning-Student
 git checkout chapter-01
 docker compose build toolbox
 ```
