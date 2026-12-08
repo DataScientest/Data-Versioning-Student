@@ -1,14 +1,13 @@
-"""Standalone training script demonstrating why Git commits alone do not guarantee reproducibility."""
+"""Stage 4 (train): train the RandomForestRegressor using params.yaml."""
 
 from __future__ import annotations
 
-import subprocess
+import pickle
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
+import yaml
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.metrics import r2_score, root_mean_squared_error
 
 FEATURE_COLUMNS = [
     "iron_feed",
@@ -20,35 +19,33 @@ FEATURE_COLUMNS = [
     "ore_pulp_density",
     "air_flow",
     "froth_level",
+    "silica_feed_roll_mean",
+    "ore_pulp_pH_roll_mean",
 ]
 TARGET_COLUMN = "silica_concentrate"
-DATA_PATH = Path("data/raw/silice.csv")
-
-
-def get_git_commit() -> str:
-    """Return the current short Git commit hash or 'unknown'."""
-    try:
-        return subprocess.check_output(
-            ["git", "rev-parse", "--short", "HEAD"], text=True
-        ).strip()
-    except Exception:
-        return "unknown"
 
 
 def main() -> None:
-    df = pd.read_csv(DATA_PATH).sort_values("measured_at").reset_index(drop=True)
-    split_idx = int(len(df) * 0.8)
-    train_df = df.iloc[:split_idx]
-    test_df = df.iloc[split_idx:]
+    params = yaml.safe_load(Path("params.yaml").read_text())["train"]
+    train_df = pd.read_parquet("data/splits/train.parquet")
 
-    model = RandomForestRegressor(n_estimators=100, random_state=42, n_jobs=-1)
+    model = RandomForestRegressor(
+        n_estimators=int(params["n_estimators"]),
+        max_depth=int(params["max_depth"]),
+        random_state=int(params["random_state"]),
+        n_jobs=-1,
+    )
     model.fit(train_df[FEATURE_COLUMNS], train_df[TARGET_COLUMN])
-    preds = model.predict(test_df[FEATURE_COLUMNS])
 
-    rmse = float(root_mean_squared_error(test_df[TARGET_COLUMN], preds))
-    r2 = float(r2_score(test_df[TARGET_COLUMN], preds))
-    commit = get_git_commit()
-    print(f"RMSE={rmse:.4f} R2={r2:.4f} (commit={commit})")
+    model_path = Path("models/model.pkl")
+    model_path.parent.mkdir(parents=True, exist_ok=True)
+    with model_path.open("wb") as fh:
+        pickle.dump(model, fh)
+
+    print(
+        f"Trained RandomForestRegressor(n_estimators={params['n_estimators']}, "
+        f"max_depth={params['max_depth']}) -> {model_path}"
+    )
 
 
 if __name__ == "__main__":
