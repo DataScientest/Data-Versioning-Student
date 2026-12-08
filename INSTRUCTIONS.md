@@ -23,5 +23,5 @@
 ### Exercise 2.2: Apply Read-Only Access and Verify Write Refusal
 
 1. Run `docker compose run --rm toolbox python scripts/setup_rustfs_ro.py`.
-2. Verify read access using `.env.ci`: `docker compose run --rm --env-file .env.ci toolbox aws --endpoint-url http://rustfs:9000 s3 ls s3://silice-data/raw/v1/silice.csv`.
-3. Verify write refusal: attempt `s3 cp` to `s3://silice-data/raw/v1/silice.csv` using `--env-file .env.ci` and observe `AccessDenied`.
+2. Verify read access using `.env.ci`: `docker compose --env-file .env.ci run --rm toolbox aws --endpoint-url http://rustfs:9000 s3 ls s3://silice-data/raw/v1/silice.csv`.
+3. Verify write refusal: attempt `s3 cp` to `s3://silice-data/raw/v1/silice.csv` using `docker compose --env-file .env.ci run --rm toolbox ...` and observe `AccessDenied`.
