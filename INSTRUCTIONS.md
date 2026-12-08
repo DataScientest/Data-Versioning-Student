@@ -27,4 +27,4 @@ Create `.gitlab-ci.yml` at the repository root with:
 1. Create a temporary branch `test-contract-break`.
 2. Rename column `ore_pulp_pH` to `pH_pulpe` in `data/raw/silice.csv`, update DVC (`dvc add`), and push with write access (`dvc push`).
 3. Run `docker compose run --rm toolbox python src/validate_contract.py` and inspect the failure in `reports/contract_report.json`.
-4. Restore `data/raw/silice.csv.dvc` (`git checkout -- data/raw/silice.csv.dvc` and `dvc checkout data/raw/silice.csv.dvc`), re-run validation, and delete the temporary branch.
+4. Restore `data/raw/silice.csv.dvc` from the previous commit (`git checkout HEAD~1 -- data/raw/silice.csv.dvc` and `dvc checkout data/raw/silice.csv.dvc`), re-run validation, and delete the temporary branch.
