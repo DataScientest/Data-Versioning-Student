@@ -1,0 +1,25 @@
+FROM python:3.12-slim
+
+ARG UID=1000
+ARG GID=1000
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && git config --system --add safe.directory '*' \
+    && groupadd -g "${GID}" mlops \
+    && useradd -m -u "${UID}" -g "${GID}" -s /bin/bash mlops
+
+WORKDIR /workspace
+
+COPY requirements-toolbox.txt /tmp/requirements-toolbox.txt
+RUN pip install --no-cache-dir uv \
+    && uv pip install --system --no-cache -r /tmp/requirements-toolbox.txt \
+    && rm -f /tmp/requirements-toolbox.txt
+
+USER mlops
+ENV HOME=/home/mlops \
+    PYTHONUNBUFFERED=1 \
+    FEAST_USAGE=False
+
+CMD ["python", "--version"]

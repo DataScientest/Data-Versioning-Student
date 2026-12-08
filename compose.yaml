@@ -1,0 +1,16 @@
+services:
+  toolbox:
+    image: silice-mlops-toolbox:1.0.0
+    build:
+      context: .
+      dockerfile: Dockerfile.toolbox
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    environment:
+      HOME: /tmp
+      FEAST_USAGE: "False"
+
+networks:
+  default:
+    name: silice-mlops-net

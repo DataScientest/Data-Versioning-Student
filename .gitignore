@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.env.local
+.dvc/config.local
+.dvc/tmp/
+.dvc/cache/
+data/registry.db
+data/online_store.db
+data/prepared/
+data/features/silice_features_generated.parquet
+data/splits/
+models/
+reports/
+*.log
