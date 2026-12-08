@@ -21,11 +21,11 @@
 
 ### Exercise 5.2: Materialize to SQLite and Verify Offline/Online Parity
 
-1. Run `docker compose run --rm toolbox feast -c feature_repo materialize 2026-01-01T00:00:00 2026-06-15T10:00:00`.
+1. Run `docker compose run --rm toolbox feast -c feature_repo materialize 2026-01-01T00:00:00+00:00 2026-06-15T10:00:00+00:00`.
 2. Run `docker compose run --rm toolbox python src/check_online_offline_parity.py --at "2026-06-15T10:00:00+00:00"`.
 
 ### Exercise 5.3: Reproduce and Fix Late-Arriving Measurement Leakage
 
 1. Run `docker compose run --rm toolbox pytest tests/test_feast_consistency.py -k late_arriving_leakage -v` and inspect the failure.
-2. Update `feature_repo/features.py` so `FileSource` uses `timestamp_field="available_at"` instead of `"measured_at"`.
+2. Update the `FileSource` in `feature_repo/features.py` so `timestamp_field="available_at"` is used instead of `"measured_at"`.
 3. Re-run `feast -c feature_repo apply` and `pytest tests/test_feast_consistency.py -v`.
