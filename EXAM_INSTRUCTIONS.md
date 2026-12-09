@@ -2,7 +2,7 @@
 
 ## Context
 
-This branch ends at the broken state (`HEAD`) where a late-arriving laboratory measurement leaks into a point-in-time Feast query. One commit behind (`d95aae1`) is the clean reference pipeline (`Reference v1.2: target to reproduce (rmse=0.1848)`).
+This branch ends at the broken state (`HEAD`) where a late-arriving laboratory measurement leaks into a point-in-time Feast query. In the recent history (`d95aae1`) is the clean reference pipeline (`Reference v1.2: target to reproduce (rmse=0.1848)`).
 
 ## Tasks
 

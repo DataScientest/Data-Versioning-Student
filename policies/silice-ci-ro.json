@@ -5,13 +5,11 @@
       "Effect": "Allow",
       "Action": [
         "s3:GetBucketLocation",
-        "s3:ListAllMyBuckets",
         "s3:ListBucket"
       ],
       "Resource": [
         "arn:aws:s3:::silice-data",
-        "arn:aws:s3:::silice-dvc",
-        "arn:aws:s3:::*"
+        "arn:aws:s3:::silice-dvc"
       ]
     },
     {
